@@ -18,12 +18,14 @@ const saveMessage = async (roomId, senderId, message) => {
 };
 
 /**
- * Get all messages for a specific room
- * @param {number} roomId - ID of the room
- * @param {number} limit - Maximum number of messages (default 50)
- * @returns {Promise<Array>} - List of messages with sender info
+ * Get messages for a specific room with pagination
+ * @param {number} roomId - Room ID
+ * @param {number} page - Page number (1-based)
+ * @param {number} limit - Messages per page
+ * @returns {Promise<Array>} - List of messages
  */
-const getMessagesByRoom = async (roomId, limit = 50) => {
+const getMessagesByRoom = async (roomId, page = 1, limit = 50) => {
+    const offset = (page - 1) * limit;
     const result = await pool.query(
         `SELECT m.id, m.message, m.created_at,
          m.room_id, m.sender_id,
@@ -32,9 +34,9 @@ const getMessagesByRoom = async (roomId, limit = 50) => {
          FROM messages m
          JOIN users u ON m.sender_id = u.id
          WHERE m.room_id = $1
-         ORDER BY m.created_at ASC
-         LIMIT $2`,
-        [roomId, limit]
+         ORDER BY m.created_at ASC  -- This ensures oldest first
+         LIMIT $2 OFFSET $3`,
+        [roomId, limit, offset]
     );
     return result.rows;
 };

@@ -79,6 +79,7 @@ const getRoomMessages = async (req, res) => {
     try {
         const roomId = parseInt(req.params.roomId);
         const userId = req.user.id;
+        const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 50;
 
         // Check if room exists
@@ -100,10 +101,12 @@ const getRoomMessages = async (req, res) => {
         }
 
         // Get messages
-        const messages = await messageService.getMessagesByRoom(roomId, limit);
+        const messages = await messageService.getMessagesByRoom(roomId, page, limit);
 
         res.status(200).json({
             success: true,
+            page: page,
+            limit: limit,
             count: messages.length,
             roomId: roomId,
             messages: messages
